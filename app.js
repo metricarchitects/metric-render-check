@@ -1,0 +1,154 @@
+'use strict'
+const $ = id => document.getElementById(id)
+const v = $('view'), ctx = v.getContext('2d')
+const words = {
+ split:'Шторка|Slider|Slayder', diff:'Различия|Differences|Farqlar',
+ zone:'Выделить зону|Allow area|Hudud tanlash', clear:'Сбросить зону|Clear area|Hududni tozalash',
+ source:'01 / ИЗОБРАЖЕНИЯ|01 / IMAGES|01 / RASMLAR',
+ threshold:'Порог RGB|RGB threshold|RGB chegarasi',score:'02 / СОВПАДЕНИЕ ВНЕ ЗОНЫ|02 / MATCH OUTSIDE AREA|02 / HUDUDDAN TASHQARI MOSLIK',
+ pdf:'Печать / Сохранить PDF|Print / Save PDF|Chop etish / PDF',
+ demo:'Вернуть пример|Reset demo|Namunaga qaytish',
+ local:'ОБРАБОТКА НА УСТРОЙСТВЕ|ON-DEVICE PROCESSING|QURILMADA ISHLOV BERILADI'
+}
+const t = s => s.split('|')[$('lang').selectedIndex]
+let pair, mode, box, start, ratio, slot, w, h, heat, deltas
+function sample(after){
+ const c=document.createElement('canvas')
+ c.width=1200;c.height=780
+ const g=c.getContext('2d')
+ function rect(color,...args){g.fillStyle=color;g.fillRect(...args)}
+ const sky=g.createLinearGradient(0,0,0,650)
+ sky.addColorStop(0,'#91afbf');sky.addColorStop(1,'#fdf0d9')
+ rect(sky,0,0,1200,780)
+ rect('#ada799',0,635,1200,145)
+ rect('#676866',0,700,1200,80)
+ rect('#88735e',110,263,980,384)
+ rect('#e1d1b6',110,245,980,380)
+ rect('#292b2a',110,235,980,12)
+ for(let i=0;i<6;i++){
+  const x=158+i*152
+  rect('#66594c',x,290,122,335)
+  const glass=g.createLinearGradient(x,300,x+100,600)
+  glass.addColorStop(0,'#76929b');glass.addColorStop(1,'#223335')
+  rect(glass,x+12,305,110,320)
+  if(i!==4||!after)rect('#222',x+62,305,6,320)
+  rect('#323534',x,463,122,12)
+ }
+ rect('#f3e7cd',110,455,980,28)
+ rect(after?'#b9744c':'#343739',450,418,300,92)
+ g.fillStyle='white';g.font='24px Arial';g.textAlign='center';g.fillText('M E T R I C',600,472)
+ for(let i=0;i<3;i++)rect('#d7cec0',406-i*15,625+i*10,388+i*30,8)
+ return {img:c,name:'Demo '+(after?'B':'A')}
+}
+function reset(){
+ pair=[sample(false),sample(true)]
+ ratio=.5;mode='split';box=null;start=null;$('tol').value=24
+ $('err').textContent='';prepare()
+}
+function prepare(){
+ w=v.width=pair[0].img.width;h=v.height=pair[0].img.height
+ if(pair[1].img.width!==w||pair[1].img.height!==h){
+  heat=null;render();return
+ }
+ const [a,b]=pair.map(({img})=>{
+  ctx.fillStyle='white';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0)
+  return ctx.getImageData(0,0,w,h).data
+ })
+ deltas=new Uint8Array(w*h)
+ for(let j=0,i=0;j<deltas.length;j++,i+=4)
+  deltas[j]=Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]))
+ heat=document.createElement('canvas');heat.width=w;heat.height=h
+ render()
+}
+function render(){
+ for(const [k,s] of Object.entries(words))$(k).textContent=t(s)
+ ;['a','b'].forEach((id,i)=>$(id).textContent='＋ '+(i?'B · ':'A · ')+pair[i].name)
+ $('size').textContent=pair.map(p=>p.img.width+' × '+p.img.height).join(' / ')
+ const limit=+$('tol').value
+ $('num').textContent=limit
+ $('pdf').disabled=!heat
+ $('region').textContent=''
+ if(!heat){
+  ctx.drawImage(pair[0].img,0,0)
+  $('pct').textContent='—';$('stats').textContent=''
+  $('hint').textContent=t('Загрузите два изображения одинакового размера.|Load two images of equal dimensions.|Bir xil o‘lchamdagi ikki rasmni yuklang.')
+  return
+ }
+ const g=heat.getContext('2d'), data=g.createImageData(w,h)
+ const [l,u,r,d]=box||[0,0,0,0]
+ let n=0
+ for(let y=0,j=0;y<h;y++)for(let x=0;x<w;x++,j++){
+  if(deltas[j]<=limit||(x>=l&&x<r&&y>=u&&y<d))continue
+  n++;data.data[j*4]=255;data.data[j*4+3]=210
+ }
+ g.putImageData(data,0,0)
+ const total=w*h-(r-l)*(d-u)
+ $('pct').textContent=total?(n&&n/total<.00005?'<100':(100-100*n/total).toFixed(2))+'%':'—'
+ $('stats').textContent=t('Изменено|Changed|O‘zgargan')+' · '+n+' / '+total+' px'
+ if(box)$('region').textContent='X '+l+' / Y '+u+' · '+(r-l)+' × '+(d-u)
+ draw()
+}
+function draw(){
+ if(!heat)return
+ for(const id of ['split','diff','zone'])$(id).classList.toggle('on',mode===id)
+ v.style.cursor=mode==='zone'?'crosshair':mode==='split'?'ew-resize':'default'
+ $('hint').textContent=t({
+ split:'Перетащите линию. Слева оригинал A, справа версия B.|Drag the divider. Original A on the left, revision B on the right.|Chiziqni suring. Chapda asl A, o‘ngda yangi B.',
+ diff:'Красным отмечены изменения за пределами разрешённой зоны.|Red marks changes outside the allowed area.|Qizil rang ruxsat etilgan hududdan tashqaridagi farqlarni ko‘rsatadi.',
+ zone:'Обведите разрешённую правку прямоугольником.|Drag a rectangle around the permitted edit.|Ruxsat etilgan joyni to‘rtburchak bilan belgilang.'
+ }[mode])
+ ctx.fillStyle='white';ctx.fillRect(0,0,w,h);ctx.drawImage(pair[1].img,0,0)
+ const line=Math.max(1,w/550)
+ if(mode==='split'){
+  const x=Math.round(w*ratio)
+  ctx.save();ctx.beginPath();ctx.rect(0,0,x,h);ctx.clip()
+  ctx.fillRect(0,0,w,h);ctx.drawImage(pair[0].img,0,0);ctx.restore()
+  ctx.fillRect(x-line/2,0,line,h)
+  ctx.beginPath();ctx.arc(x,h/2,line*10,0,Math.PI*2);ctx.fill()
+  ctx.fillStyle='#292a2e';ctx.font=line*11+'px Arial';ctx.textAlign='center';ctx.fillText('‹ ›',x,h/2+line*3)
+ }else if(mode==='diff')ctx.drawImage(heat,0,0)
+ if(box){
+  const [x,y,r,d]=box
+  ctx.strokeStyle='#00eecc';ctx.lineWidth=line*2;ctx.strokeRect(x,y,r-x,d-y)
+ }
+}
+function move(e){
+ const rect=v.getBoundingClientRect(), scale=Math.min(rect.width/w,rect.height/h)
+ const x=Math.max(0,Math.min(w,Math.round((e.clientX-rect.left-rect.width/2)/scale+w/2)))
+ const y=Math.max(0,Math.min(h,Math.round((e.clientY-rect.top-rect.height/2)/scale+h/2)))
+ if(mode==='split')ratio=x/w
+ else if(mode==='zone'){
+  if(!start)start=[x,y]
+  box=[Math.min(x,start[0]),Math.min(y,start[1]),Math.max(x,start[0]),Math.max(y,start[1])]
+ }
+ draw()
+}
+v.onpointerdown=e=>{if(heat){v.setPointerCapture(e.pointerId);move(e)}}
+v.onpointermove=e=>{if(v.hasPointerCapture(e.pointerId))move(e)}
+v.onlostpointercapture=()=>{
+ if(start){
+  if(box[0]===box[2]||box[1]===box[3])box=null
+  start=null;mode='diff';render()
+ }
+}
+for(const id of ['split','zone','diff'])$(id).onclick=()=>{mode=id;draw()}
+$('clear').onclick=()=>{box=null;render()}
+$('lang').onchange=$('tol').oninput=render
+$('demo').onclick=reset
+$('pdf').onclick=()=>{mode='diff';draw();window.print()}
+$('a').onclick=()=>{slot=0;$('file').click()}
+$('b').onclick=()=>{slot=1;$('file').click()}
+$('file').onchange=async e=>{
+ const f=e.target.files[0],i=slot
+ if(!f)return
+ e.target.value=''
+ try{
+  if(!['image/jpeg','image/png','image/webp'].includes(f.type))throw Error()
+  const img=await createImageBitmap(f)
+  if(img.width*img.height>17000000||Math.max(img.width,img.height)>16384){img.close();throw Error()}
+  pair[i].img.close?.()
+  pair[i]={img,name:f.name}
+  box=null;mode='split';ratio=.5;$('err').textContent='';prepare()
+ }catch{$('err').textContent=t('Проверьте файл|Check file|Faylni tekshiring')+' · JPEG, PNG, WebP ≤ 17 MP'}
+}
+reset()
