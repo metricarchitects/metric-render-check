@@ -1,24 +1,35 @@
 # Metric Render Check
 
-Offline architectural image comparison. Open index.html in a modern desktop browser. No build, dependencies, analytics or network requests.
+**Did the window change when you asked for a new sign?** Compare two architectural renders, mark the approved edit and inspect everything outside it.
 
-1. Replace both demo images using A (original) and B (revision). Use aligned renders of equal dimensions. PNG, JPEG or WebP up to 17 MP and 16384 px per side.
-2. Drag the slider or switch to Differences. Red pixels exceed the RGB threshold in at least one channel (0–255). Transparency is composited over white.
-3. Draw one allowed rectangle to exclude it from both counts. Match = 100 × unchanged pixels / evaluated pixels. An empty evaluation area shows a dash.
-4. Use Print and choose Save as PDF for the difference map. Check filenames before sharing.
+[Open the live demo](https://metricarchitects.github.io/metric-render-check/?v=6) · [Download offline](https://github.com/metricarchitects/metric-render-check/releases/latest) · [User guide](GUIDE.md) · [Share feedback](https://github.com/metricarchitects/metric-render-check/issues)
 
-Pixel differences include camera shifts, lighting, compression and noise. The tool does not identify objects or automatically align images. Large images require substantial browser memory.
+[![Before and after slider across a restaurant facade. Excluding the new sign reveals two added awnings and a missing upper window bar in red.](preview.gif)](https://metricarchitects.github.io/metric-render-check/?v=6)
 
-## Быстрый старт
+### Try it in 30 seconds
 
-Откройте index.html, замените оба примера своими рендерами одинакового размера. Выберите «Выделить зону» и обведите допустимую правку. Красным отмечаются изменения вне зоны. Для отчёта выберите сохранение в PDF в окне печати.
+1. Select **EN** in the upper right. Drag the divider across the facade.
+2. Choose **Allow area** and draw a rectangle around the METRIC sign.
+3. Look for the red awnings and the thin vertical mark in the top right window. The sign is excluded from the score.
 
-## Boshlash
+### Review your own revision
 
-index.html faylini oching. A va B uchun bir xil o‘lchamdagi rasmlarni tanlang. Ruxsat etilgan hududni belgilang. Tashqaridagi farqlar qizil rangda ko‘rsatiladi.
+Choose **A** for the original and **B** for the revision. Use the same camera, crop and resolution. Switch to **Differences**, adjust the RGB threshold and use **Print / Save PDF** to keep a record.
 
-## Smoke test
+| Feature | Details |
+| --- | --- |
+| Local processing | Images stay in the browser. No account, analytics or image uploads. |
+| Offline use | Extract the release ZIP and open index.html. No installation or build. |
+| Formats | PNG, JPEG and WebP up to 17 megapixels per image |
+| Languages | English · Русский · O‘zbekcha |
+| Method | Pixel comparison with one optional rectangular exclusion |
 
-At threshold 24 draw a rectangle around only the demo sign. The missing vertical window bar to its right should remain red. At threshold 255 the difference count should be zero.
+Camera shifts, lighting changes and JPEG noise can affect the result. A high match score can still hide a missing detail. [How the score works](GUIDE.md#reading-the-score)
 
-MIT License
+### Help test Metric Render Check
+
+I would like to hear from architects and visualization artists. Try one revision and [tell me what you caught or missed](https://github.com/metricarchitects/metric-render-check/issues/new?title=Render%20review%20feedback). Please keep client images and private project details out of public issues.
+
+[Development and tests](CONTRIBUTING.md) · [MIT license](LICENSE)
+
+**RU** · [Инструкция](GUIDE.md#ru)  **UZ** · [Qo‘llanma](GUIDE.md#uz)
