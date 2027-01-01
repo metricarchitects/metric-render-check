@@ -103,3 +103,74 @@ class RenderCheck(unittest.TestCase):
             self.page.mouse.click(r['x'] + r['width']*.2, r['y']+r['height']/2)
             self.assertAlmostEqual(int(self.page.locator('input').input_value()),20,delta=2)
             self.page.screenshot(path=str(path.with_suffix(".png")))
+
+    def test_overlapping_areas_and_zoom(self):
+        self.fixture()
+        self.page.evaluate("zones=[[0,0,1,2],[0,0,2,1]];render()")
+        self.assertEqual(self.page.inner_text('#stats'), 'Changed · 1 / 1 px')
+        self.page.click('#back')
+        self.assertEqual(self.page.inner_text('#stats'), 'Changed · 1 / 2 px')
+        self.page.click('#plus')
+        self.assertTrue(self.page.evaluate("v.clientWidth > v.parentElement.clientWidth"))
+        self.page.click('#fit')
+        self.assertEqual(self.page.inner_text('#fit'), '100%')
+
+    def test_shift_overlap(self):
+        self.page.evaluate("""()=>{
+          const [a,b]=[0,1].map(()=>document.createElement('canvas'))
+          a.width=b.width=120
+          a.height=b.height=80
+          const g=a.getContext('2d')
+          for(let i=0;i<120;i++)for(let j=0;j<80;j++){
+            g.fillStyle='rgb('+((i*17+j*j+i*j)%256)+',0,0)'
+            g.fillRect(i,j,1,1)
+          }
+          b.getContext('2d').drawImage(a,6,-3)
+          pair=[{img:a,name:'a'},{img:b,name:'b'}]
+          prepare()
+        }""")
+        self.page.click('#align')
+        self.assertEqual(self.page.evaluate('shift'), [-6,3])
+        self.assertEqual(self.page.inner_text('#stats'), 'Changed · 0 / 8778 px')
+        self.page.click('#undo')
+        self.assertEqual(self.page.evaluate('shift'), [0,0])
+
+    def test_batch_report(self):
+        self.page.click('#batch')
+        def img(name):
+            return dict(name=name, mimeType='image/png', buffer=png)
+        png=self.page.screenshot()
+        self.page.set_input_files('#originals',[img('front.png'),img('side.png')])
+        self.page.set_input_files('#revisions',[img('FRONT.png')])
+        self.page.click('#run')
+        self.page.wait_for_selector('#csv:enabled')
+        self.assertIn('100.000%',self.page.inner_text('#results'))
+        self.assertIn('Missing',self.page.inner_text('#results'))
+        with self.page.expect_download() as export:
+            self.page.click('#csv')
+        self.assertIn('front.png',export.value.path().read_text('utf8'))
+
+    def test_roundtrip_notes(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            self.page.click('#pin')
+            self.page.once('dialog',lambda d:d.accept('Door </script>'))
+            self.page.locator('canvas').click()
+            with self.page.expect_download() as export:
+                self.page.click('#export')
+            path=Path(directory)/'review.html'
+            export.value.save_as(path)
+            viewer=self.browser.new_page()
+            self.addCleanup(viewer.close)
+            viewer.set_default_timeout(4000)
+            viewer.goto(path.as_uri())
+            self.assertIn('Door </script>',viewer.inner_text('ol'))
+            viewer.click('#add')
+            viewer.once('dialog',lambda d:d.accept('Window'))
+            viewer.locator('input').click(position={'x':45,'y':55})
+            with viewer.expect_download() as notes:
+                viewer.click('#save')
+            self.page.set_input_files('#json',str(notes.value.path()))
+            self.page.get_by_text('Window',exact=False).first.wait_for(timeout=3000)
+            self.assertEqual(self.page.locator('#comments li').count(),2)
+

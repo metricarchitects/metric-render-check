@@ -19,14 +19,30 @@ hr{width:100%;border:0;border-top:1px solid #ccc}input{accent-color:#a35e38;widt
 p{line-height:1.5;margin:0;color:#57575a}#err{color:#a32a14}strong{margin:0;font-size:42px}
 @media(max-width:850px){main{grid-template-columns:1fr}}
 @media print{nav,button,select,input,footer,#note,#hint,#err{display:none!important}main{display:block}aside{display:block;padding:5px}aside>*{margin-right:12px}canvas{max-height:45vh}h1{font-size:24px}strong{font-size:20px}}
+#stage{overflow:auto;max-height:65vh;overscroll-behavior:contain}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.tools button{font-size:14px;padding:8px 11px}
+#comments, #results{overflow-wrap:anywhere;line-height:1.6}
+details{margin-top:16px;border-top:1px solid #b8b7b1;padding-top:12px}
+summary{cursor:pointer;font-weight:600}
+details input{margin:8px 0}
+#results{max-height:300px;overflow:auto}
+@media print{details,.tools{display:none}#stage{overflow:visible;max-height:none}}
 </style>
 <header><b>METRIC / ARCHITECTS</b><select id="lang" aria-label="Language"><option>RU</option><option>EN</option><option>UZ</option></select></header>
 <h1>Render Check</h1>
 <main><section>
 <nav><button id="split"></button><button id="diff"></button><button id="zone"></button><button id="clear"></button></nav>
+<div class="tools"><button id="minus" aria-label="Zoom out">−</button><button id="fit">100%</button><button id="plus" aria-label="Zoom in">+</button>
+<button id="align"></button><button id="undo"></button><button id="pin"></button><button id="back"></button><button id="readNotes"></button><input hidden type="file" id="json" accept=".json"></div><p id="offset"></p>
 <div id="stage"><canvas id="view"></canvas></div>
 <p id="hint"></p><p id="err" role="alert"></p>
-</section>
+<ol id="comments"></ol>
+<details><summary id="batch"></summary>
+<label>A<input type="file" id="originals" multiple accept="image/png,image/jpeg,image/webp"></label>
+<label>B<input type="file" id="revisions" multiple accept="image/png,image/jpeg,image/webp"></label>
+<p id="batchHint"></p><div class="tools"><button id="run"></button><button id="csv" disabled>CSV</button></div>
+<div id="results" aria-live="polite"></div></details></section>
 <aside>
 <small id="source"></small>
 <button id="a"></button><button id="b"></button>
@@ -38,9 +54,10 @@ p{line-height:1.5;margin:0;color:#57575a}#err{color:#a32a14}strong{margin:0;font
 <p id="stats"></p><p id="region"></p>
 <button id="pdf"></button><button id="export"></button><p id="note"></p><button id="demo"></button>
 </aside></main>
-<footer><small id="local"></small><small>V 1.1.0</small></footer>
-<script src="app.js?v=7"></script>
+<footer><small id="local"></small><small>V 1.2.0</small></footer>
+<script src="app.js?v=8"></script>
 <script src="demo.js"></script></html>
+
 
 
 
