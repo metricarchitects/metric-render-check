@@ -12,32 +12,21 @@ const words = {
 }
 const t = s => s.split('|')[$('lang').selectedIndex]
 let pair, mode, box, start, ratio, slot, w, h, heat, deltas
+const facade=new Image()
 function sample(after){
  const c=document.createElement('canvas')
- c.width=1200;c.height=780
+ c.width=1536;c.height=1024
  const g=c.getContext('2d')
- function rect(color,...args){g.fillStyle=color;g.fillRect(...args)}
- const sky=g.createLinearGradient(0,0,0,650)
- sky.addColorStop(0,'#91afbf');sky.addColorStop(1,'#fdf0d9')
- rect(sky,0,0,1200,780)
- rect('#ada799',0,635,1200,145)
- rect('#676866',0,700,1200,80)
- rect('#88735e',110,263,980,384)
- rect('#e1d1b6',110,245,980,380)
- rect('#292b2a',110,235,980,12)
- for(let i=0;i<6;i++){
-  const x=158+i*152
-  rect('#66594c',x,290,122,335)
-  const glass=g.createLinearGradient(x,300,x+100,600)
-  glass.addColorStop(0,'#76929b');glass.addColorStop(1,'#223335')
-  rect(glass,x+12,305,110,320)
-  if(i!==4||!after)rect('#222',x+62,305,6,320)
-  rect('#323534',x,463,122,12)
+ g.drawImage(facade,0,0)
+ if(after){
+  g.fillStyle='rgba(190,103,50,.63)'
+  g.fillRect(572,521,398,80)
+ }else{
+  g.drawImage(facade,1180,187,8,290,1228,187,8,290)
  }
- rect('#f3e7cd',110,455,980,28)
- rect(after?'#b9744c':'#343739',450,418,300,92)
- g.fillStyle='white';g.font='24px Arial';g.textAlign='center';g.fillText('M E T R I C',600,472)
- for(let i=0;i<3;i++)rect('#d7cec0',406-i*15,625+i*10,388+i*30,8)
+ g.fillStyle='#ffe4af';g.font='34px Georgia';g.textAlign='center'
+ g.shadowColor='#231505';g.shadowOffsetY=3;g.shadowBlur=4
+ g.fillText('M E T R I C',771,573)
  return {img:c,name:'Demo '+(after?'B':'A')}
 }
 function reset(){
@@ -151,4 +140,16 @@ $('file').onchange=async e=>{
   box=null;mode='split';ratio=.5;$('err').textContent='';prepare()
  }catch{$('err').textContent=t('Проверьте файл|Check file|Faylni tekshiring')+' · JPEG, PNG, WebP ≤ 17 MP'}
 }
-reset()
+$('demo').disabled=true
+facade.onerror=()=>{$('err').textContent='Demo unavailable'}
+resetPlaceholder()
+function resetPlaceholder(){
+ pair=[0,1].map(i=>({img:document.createElement('canvas'),name:'Demo '+(i?'B':'A')}))
+ mode='split';ratio=.5;render()
+}
+const initialPair=pair
+facade.onload=()=>{
+ $('demo').disabled=false
+ if(pair===initialPair && !pair.some(p=>p.img instanceof ImageBitmap))reset()
+}
+
