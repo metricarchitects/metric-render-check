@@ -13,19 +13,46 @@ const words = {
 const t = s => s.split('|')[$('lang').selectedIndex]
 let pair, mode, box, start, ratio, slot, w, h, heat, deltas
 const facade=new Image()
+function awning(g,x){
+ g.save()
+ g.translate(x,541)
+ function polygon(color,...p){
+  g.fillStyle=color
+  g.beginPath()
+  for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1])
+  g.closePath();g.fill()
+ }
+ g.filter='blur(4px)'
+ polygon('rgba(25,12,6,.45)',0,0,275,0,328,117,45,117)
+ g.filter='none'
+ g.fillStyle='#39291d';g.fillRect(-3,-4,281,8)
+ for(let i=0;i<13;i++){
+  const a=i*275/13,b=i*305/13-15
+  const shade=g.createLinearGradient(0,0,0,67)
+  const colors=i%2?['#b49a74','#fff0cb','#e3c59c']:['#672310','#c45633','#95361e']
+  colors.forEach((color,j)=>shade.addColorStop([0,.12,1][j],color))
+  polygon(shade,a,0,a+21.6,0,b+24,67,b,67)
+  g.fillStyle=i%2?'#c5a57f':'#7c2b18'
+  g.fillRect(b,67,24,15)
+  g.beginPath();g.ellipse(b+11.75,82,11.9,6,0,0,Math.PI);g.fill()
+ }
+ g.fillStyle='#ffdea48c';g.fillRect(-15,66,305,1.5)
+ g.restore()
+}
 function sample(after){
  const c=document.createElement('canvas')
  c.width=1536;c.height=1024
  const g=c.getContext('2d')
  g.drawImage(facade,0,0)
  if(after){
-  g.fillStyle='rgba(190,103,50,.63)'
+  awning(g,178);awning(g,1095)
+  g.fillStyle='rgba(255,226,177,.93)'
   g.fillRect(572,521,398,80)
  }else{
   g.drawImage(facade,1180,187,8,290,1228,187,8,290)
  }
- g.fillStyle='#ffe4af';g.font='34px Georgia';g.textAlign='center'
- g.shadowColor='#231505';g.shadowOffsetY=3;g.shadowBlur=4
+ g.fillStyle=after?'#402416':'#ffe4af';g.font='34px Georgia';g.textAlign='center'
+ g.shadowColor=after?'#ffedcd':'#231505';g.shadowOffsetY=3;g.shadowBlur=4
  g.fillText('M E T R I C',771,573)
  return {img:c,name:'Demo '+(after?'B':'A')}
 }
@@ -152,4 +179,5 @@ facade.onload=()=>{
  $('demo').disabled=false
  if(pair===initialPair && !pair.some(p=>p.img instanceof ImageBitmap))reset()
 }
+
 
