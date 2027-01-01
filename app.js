@@ -56,10 +56,35 @@ function sample(after){
  g.fillText('M E T R I C',771,573)
  return {img:c,name:'Demo '+(after?'B':'A')}
 }
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+let demoFrame
+function stopDemo(){
+ cancelAnimationFrame(demoFrame)
+}
+function playDemo(){
+ stopDemo()
+ if(reducedMotion.matches)return
+ let elapsed=0,last
+ function tick(now){
+  if(mode!=='split'||!heat)return
+  if(last!==undefined)elapsed+=Math.min(80,now-last)
+  last=now
+  ratio=.5-.36*Math.sin(elapsed*Math.PI/4000)
+  paint()
+  demoFrame=requestAnimationFrame(tick)
+ }
+ demoFrame=requestAnimationFrame(tick)
+}
+reducedMotion.addEventListener('change',stopDemo)
+v.addEventListener('pointerdown',stopDemo)
+for(const id of ['split','zone','diff','pdf','a','b'])
+ $(id).addEventListener('click',stopDemo)
+$('file').addEventListener('change',stopDemo)
 function reset(){
  pair=[sample(false),sample(true)]
  ratio=.5;mode='split';box=null;start=null;$('tol').value=24
  $('err').textContent='';prepare()
+ playDemo()
 }
 function prepare(){
  w=v.width=pair[0].img.width;h=v.height=pair[0].img.height
@@ -113,6 +138,9 @@ function draw(){
  diff:'Красным отмечены изменения за пределами разрешённой зоны.|Red marks changes outside the allowed area.|Qizil rang ruxsat etilgan hududdan tashqaridagi farqlarni ko‘rsatadi.',
  zone:'Обведите разрешённую правку прямоугольником.|Drag a rectangle around the permitted edit.|Ruxsat etilgan joyni to‘rtburchak bilan belgilang.'
  }[mode])
+ paint()
+}
+function paint(){
  ctx.fillStyle='white';ctx.fillRect(0,0,w,h);ctx.drawImage(pair[1].img,0,0)
  const line=Math.max(1,w/550)
  if(mode==='split'){
@@ -179,5 +207,6 @@ facade.onload=()=>{
  $('demo').disabled=false
  if(pair===initialPair && !pair.some(p=>p.img instanceof ImageBitmap))reset()
 }
+
 
 
