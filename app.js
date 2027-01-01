@@ -2,6 +2,8 @@
 const $ = id => document.getElementById(id)
 const v = $('view'), ctx = v.getContext('2d')
 const words = {
+ export:'Скачать сравнение · HTML|Download comparison · HTML|Taqqoslashni yuklash · HTML',
+ note:'Файл содержит оба изображения целиком.|Includes both full images.|Faylda ikkala rasm ham to‘liq saqlanadi.',
  split:'Шторка|Slider|Slayder', diff:'Различия|Differences|Farqlar',
  zone:'Выделить зону|Allow area|Hudud tanlash', clear:'Сбросить зону|Clear area|Hududni tozalash',
  source:'01 / ИЗОБРАЖЕНИЯ|01 / IMAGES|01 / RASMLAR',
@@ -107,7 +109,7 @@ function render(){
  $('size').textContent=pair.map(p=>p.img.width+' × '+p.img.height).join(' / ')
  const limit=+$('tol').value
  $('num').textContent=limit
- $('pdf').disabled=!heat
+ $('export').disabled=$('pdf').disabled=!heat
  $('region').textContent=''
  if(!heat){
   ctx.drawImage(pair[0].img,0,0)
@@ -228,5 +230,71 @@ facade.onload=()=>{
 }
 
 
+
+
+ // Standalone client review. Only encoded pixels and fixed localized strings
+ // enter the document. Never include project paths, filenames or metadata.
+function reviewDocument(){
+ const lang=['ru','en','uz'][$('lang').selectedIndex]
+ const before=t('До|Before|Oldin'),after=t('После|After|Keyin')
+ const hint=t('Двигайте шторку мышью, пальцем или стрелками|Drag the slider or use the arrow keys|Chiziqni suring yoki strelka tugmalarini bosing')
+ const c=document.createElement('canvas')
+ c.width=w;c.height=h
+ const g=c.getContext('2d')
+ const images=pair.map(({img})=>{
+  g.fillStyle='white'
+  g.fillRect(0,0,w,h)
+  g.drawImage(img,0,0)
+  const url=c.toDataURL('image/png')
+  if(!url.startsWith('data:image/png;base64,'))throw Error()
+  return url
+ })
+ return `<!doctype html><html lang="${lang}"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Metric Render Check</title>
+<style>
+*{box-sizing:border-box}body{background:#191a1d;color:#efebe5;font:15px Arial,sans-serif;margin:0;min-height:100vh;display:grid;place-content:center}
+main{width:min(94vw,${w/h*76}vh);margin:auto}
+header{display:flex;justify-content:space-between;padding:14px 0;font-size:15px}
+section{--cut:50%;position:relative;background:white;aspect-ratio:${w}/${h};overflow:hidden}
+img,input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#left{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+i{position:absolute;left:var(--cut);top:0;bottom:0;width:2px;background:white;box-shadow:0 0 5px #0007}
+i:after{content:'‹  ›';white-space:pre;position:absolute;top:50%;transform:translate(-50%,-50%);background:white;color:#222;font:24px/42px Arial;text-align:center;width:42px;border-radius:50%}
+input{opacity:0;cursor:ew-resize;touch-action:none}
+section:focus-within{outline:2px solid #dc986d}
+footer{text-align:center;color:#ccc;padding:16px;font-size:14px}small{display:block;letter-spacing:2px;color:#dda681;margin-top:12px}
+</style><main><header><b>${before}</b><b>${after}</b></header>
+<section><img alt="${after}" src="${images[1]}"><img id="left" alt="${before}" src="${images[0]}"><i></i>
+<input aria-label="${hint}" type="range" min="0" max="100" value="50"></section>
+<footer>${hint}<small>METRIC RENDER CHECK</small></footer></main>
+<script>
+const slider=document.querySelector('input')
+function update(){slider.parentElement.style.setProperty('--cut',slider.value+'%')}
+function move(e){
+ const rect=slider.getBoundingClientRect()
+ slider.value=Math.round(100*(e.clientX-rect.left)/rect.width)
+ update()
+}
+slider.oninput=update
+slider.onpointerdown=e=>{e.preventDefault();slider.focus();slider.setPointerCapture(e.pointerId);move(e)}
+slider.onpointermove=e=>{if(slider.hasPointerCapture(e.pointerId))move(e)}
+</script></html>`
+}
+$('export').onclick=()=>{
+ stopDemo()
+ if(!heat)return
+ try{
+  const link=document.createElement('a')
+  const url=URL.createObjectURL(new Blob([reviewDocument()],{type:'text/html;charset=utf-8'}))
+  link.href=url
+  link.download='metric-comparison.html'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(url),60000)
+ }catch{
+  $('err').textContent=t('Не удалось сохранить. Уменьшите размер рендеров.|Export failed. Try smaller renders.|Saqlab bo‘lmadi. Kichikroq rasmlarni tanlang.')
+ }
+}
 
 

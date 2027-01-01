@@ -18,7 +18,7 @@ aside button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-alig
 hr{width:100%;border:0;border-top:1px solid #ccc}input{accent-color:#a35e38;width:100%}
 p{line-height:1.5;margin:0;color:#57575a}#err{color:#a32a14}strong{margin:0;font-size:42px}
 @media(max-width:850px){main{grid-template-columns:1fr}}
-@media print{nav,button,select,input,footer,#hint,#err{display:none!important}main{display:block}aside{display:block;padding:5px}aside>*{margin-right:12px}canvas{max-height:45vh}h1{font-size:24px}strong{font-size:20px}}
+@media print{nav,button,select,input,footer,#note,#hint,#err{display:none!important}main{display:block}aside{display:block;padding:5px}aside>*{margin-right:12px}canvas{max-height:45vh}h1{font-size:24px}strong{font-size:20px}}
 </style>
 <header><b>METRIC / ARCHITECTS</b><select id="lang" aria-label="Language"><option>RU</option><option>EN</option><option>UZ</option></select></header>
 <h1>Render Check</h1>
@@ -36,11 +36,12 @@ p{line-height:1.5;margin:0;color:#57575a}#err{color:#a32a14}strong{margin:0;font
 <input type="range" id="tol" min="0" max="255" value="24">
 <small id="score"></small><strong id="pct"></strong>
 <p id="stats"></p><p id="region"></p>
-<button id="pdf"></button><button id="demo"></button>
+<button id="pdf"></button><button id="export"></button><p id="note"></p><button id="demo"></button>
 </aside></main>
-<footer><small id="local"></small><small>V 1.0.0</small></footer>
-<script src="app.js?v=6"></script>
+<footer><small id="local"></small><small>V 1.1.0</small></footer>
+<script src="app.js?v=7"></script>
 <script src="demo.js"></script></html>
+
 
 
 

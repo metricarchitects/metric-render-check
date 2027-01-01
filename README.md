@@ -2,15 +2,19 @@
 
 **Did the window change when you asked for a new sign?** Compare two architectural renders, mark the approved edit and inspect everything outside it.
 
-[Open the live demo](https://metricarchitects.github.io/metric-render-check/?v=6) · [Download offline](https://github.com/metricarchitects/metric-render-check/releases/latest) · [User guide](GUIDE.md) · [Share feedback](https://github.com/metricarchitects/metric-render-check/issues)
+[Open the live demo](https://metricarchitects.github.io/metric-render-check/?v=7) · [Download offline](https://github.com/metricarchitects/metric-render-check/releases/latest) · [User guide](GUIDE.md) · [Share feedback](https://github.com/metricarchitects/metric-render-check/issues)
 
-[![Before and after slider across a restaurant facade. Excluding the new sign reveals two added awnings and a missing upper window bar in red.](preview.gif)](https://metricarchitects.github.io/metric-render-check/?v=6)
+[![Before and after slider across a restaurant facade. Excluding the new sign reveals two added awnings and a missing upper window bar in red.](preview.gif)](https://metricarchitects.github.io/metric-render-check/?v=7)
 
 ### Try it in 30 seconds
 
 1. Select **EN** in the upper right. Drag the divider across the facade.
 2. Choose **Allow area** and draw a rectangle around the METRIC sign.
 3. Look for the red awnings and the thin vertical mark in the top right window. The sign is excluded from the score.
+
+### Send a client one interactive file
+
+Choose **Download comparison · HTML** and open the saved file in a browser. Your client can move the divider with a mouse, touch or arrow keys, even offline. Both full images are embedded. Excluding a region does not hide it from the recipient. [Export guide](GUIDE.md#client-review)
 
 ### Review your own revision
 
@@ -33,3 +37,4 @@ I would like to hear from architects and visualization artists. Try one revision
 [Development and tests](CONTRIBUTING.md) · [MIT license](LICENSE)
 
 **RU** · [Инструкция](GUIDE.md#ru)  **UZ** · [Qo‘llanma](GUIDE.md#uz)
+

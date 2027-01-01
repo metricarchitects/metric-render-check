@@ -84,3 +84,22 @@ class RenderCheck(unittest.TestCase):
         self.assertTrue(self.page.inner_text('#region'))
         self.page.click('#demo')
         self.assertFalse(self.page.inner_text('#region'))
+
+    def test_offline_handoff(self):
+        import tempfile
+        self.page.evaluate("pair[0].name='confidential-client.png'")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "comparison.html"
+            with self.page.expect_download(timeout=10000) as export:
+                self.page.click('#export')
+            export.value.save_as(path)
+            self.assertNotIn('confidential-client', path.read_text(encoding='utf8'))
+            self.page.context.set_offline(True)
+            self.page.goto(path.as_uri())
+            self.assertEqual(self.page.evaluate('Array.from(document.images,i=>i.naturalWidth)'), [1536,1536])
+            self.page.locator('input').press('ArrowRight')
+            self.assertEqual(self.page.locator('input').input_value(), '51')
+            r = self.page.locator('section').bounding_box()
+            self.page.mouse.click(r['x'] + r['width']*.2, r['y']+r['height']/2)
+            self.assertAlmostEqual(int(self.page.locator('input').input_value()),20,delta=2)
+            self.page.screenshot(path=str(path.with_suffix(".png")))
