@@ -140,6 +140,24 @@ function draw(){
  }[mode])
  paint()
 }
+function drawDemoLabels(split){
+ if(!pair.every(p=>p.img instanceof HTMLCanvasElement))return
+ ctx.save()
+ ctx.font='600 38px Inter, Arial, sans-serif'
+ ctx.textAlign='center'
+ ctx.textBaseline='middle'
+ function label(text,right){
+  const width=Math.ceil(ctx.measureText(text).width)+44
+  if((right?w-split:split)<width+36)return
+  const x=right?w-width-26:26
+  ctx.fillStyle='rgba(30,30,33,.84)'
+  ctx.beginPath();ctx.roundRect(x,26,width,68,13);ctx.fill()
+  ctx.fillStyle='#fff';ctx.fillText(text,x+width/2,62)
+ }
+ label(t('До|Before|Oldin'),false)
+ label(t('После|After|Keyin'),true)
+ ctx.restore()
+}
 function paint(){
  ctx.fillStyle='white';ctx.fillRect(0,0,w,h);ctx.drawImage(pair[1].img,0,0)
  const line=Math.max(1,w/550)
@@ -150,6 +168,7 @@ function paint(){
   ctx.fillRect(x-line/2,0,line,h)
   ctx.beginPath();ctx.arc(x,h/2,line*10,0,Math.PI*2);ctx.fill()
   ctx.fillStyle='#292a2e';ctx.font=line*11+'px Arial';ctx.textAlign='center';ctx.fillText('‹ ›',x,h/2+line*3)
+  drawDemoLabels(x)
  }else if(mode==='diff')ctx.drawImage(heat,0,0)
  if(box){
   const [x,y,r,d]=box
@@ -207,6 +226,7 @@ facade.onload=()=>{
  $('demo').disabled=false
  if(pair===initialPair && !pair.some(p=>p.img instanceof ImageBitmap))reset()
 }
+
 
 
 
